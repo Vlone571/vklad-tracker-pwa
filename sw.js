@@ -1,9 +1,9 @@
 "use strict";
 const scope = self.registration.scope;
 const prefix = "deposit-tracker-shell:" + scope + ":";
-const cacheName = prefix + "6580559106f560d0e842";
+const cacheName = prefix + "4ad4cc6135e9f29c8a70";
 const shell = new URL("index.html", scope).href;
-const urls = new Set(["assets/index-B1IcbIqV.css","assets/index-KM6DXZIl.js","icon-192.png","icon-512.png","icon.svg","index.html","manifest.webmanifest"].map((path) => new URL(path, scope).href));
+const urls = new Set(["assets/index-JBNP7PHl.css","assets/index-gN_mGMFw.js","icon-192.png","icon-512.png","icon.svg","index.html","manifest.webmanifest"].map((path) => new URL(path, scope).href));
 
 self.addEventListener("install", (event) => {
   event.waitUntil(caches.open(cacheName).then((cache) =>
