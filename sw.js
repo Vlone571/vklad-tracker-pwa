@@ -1,14 +1,16 @@
 "use strict";
 const scope = self.registration.scope;
 const prefix = "deposit-tracker-shell:" + scope + ":";
-const cacheName = prefix + "4ad4cc6135e9f29c8a70";
+const cacheName = prefix + "39cf691071ed621fbddf";
 const shell = new URL("index.html", scope).href;
-const urls = new Set(["assets/index-JBNP7PHl.css","assets/index-gN_mGMFw.js","icon-192.png","icon-512.png","icon.svg","index.html","manifest.webmanifest"].map((path) => new URL(path, scope).href));
+const urls = new Set(["assets/index-JBNP7PHl.css","assets/index-qDnYf49j.js","icon-192.png","icon-512.png","icon.svg","index.html","manifest.webmanifest"].map((path) => new URL(path, scope).href));
 
 self.addEventListener("install", (event) => {
-  event.waitUntil(caches.open(cacheName).then((cache) =>
-    cache.addAll([...urls].map((url) => new Request(url, { cache: "reload" })))
-  ));
+  event.waitUntil((async () => {
+    const cache = await caches.open(cacheName);
+    await cache.addAll([...urls].map((url) => new Request(url, { cache: "reload" })));
+    await self.skipWaiting();
+  })());
 });
 self.addEventListener("activate", (event) => {
   event.waitUntil((async () => {
