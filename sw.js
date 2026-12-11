@@ -1,9 +1,9 @@
 "use strict";
 const scope = self.registration.scope;
 const prefix = "deposit-tracker-shell:" + scope + ":";
-const cacheName = prefix + "39cf691071ed621fbddf";
+const cacheName = prefix + "408ac2cb186c5045cfbc";
 const shell = new URL("index.html", scope).href;
-const urls = new Set(["assets/index-JBNP7PHl.css","assets/index-qDnYf49j.js","icon-192.png","icon-512.png","icon.svg","index.html","manifest.webmanifest"].map((path) => new URL(path, scope).href));
+const urls = new Set(["assets/index-CeAPEt7v.css","assets/index-DRl-FNpJ.js","icon-192.png","icon-512.png","icon.svg","index.html","manifest.webmanifest"].map((path) => new URL(path, scope).href));
 
 self.addEventListener("install", (event) => {
   event.waitUntil((async () => {
@@ -20,6 +20,21 @@ self.addEventListener("activate", (event) => {
     await self.clients.claim();
   })());
 });
+
+async function loadShell(request, cache) {
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 2500);
+  try {
+    const response = await fetch(request, { cache: "no-cache", signal: controller.signal });
+    if (response.ok) return response;
+  } catch {
+    // The installed shell can still load when the network is unavailable.
+  } finally {
+    clearTimeout(timeout);
+  }
+  return (await cache.match(shell)) || Response.error();
+}
+
 self.addEventListener("fetch", (event) => {
   const { request } = event;
   if (request.method !== "GET") return;
@@ -29,7 +44,7 @@ self.addEventListener("fetch", (event) => {
   if (!navigation && !urls.has(request.url)) return;
   event.respondWith((async () => {
     const cache = await caches.open(cacheName);
-    const cached = await cache.match(navigation ? shell : request.url);
-    return cached || fetch(request);
+    if (navigation) return loadShell(request, cache);
+    return (await cache.match(request.url)) || fetch(request);
   })());
 });
